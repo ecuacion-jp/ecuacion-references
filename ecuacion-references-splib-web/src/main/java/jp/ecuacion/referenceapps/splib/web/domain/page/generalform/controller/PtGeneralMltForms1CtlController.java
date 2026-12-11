@@ -54,7 +54,7 @@ public class PtGeneralMltForms1CtlController
   public String greeting(Model model, @Validated PtGeneralMltForms1CtlInputForm inputForm,
       BindingResult result) throws Exception {
     PtGeneralMltForms1CtlOutputForm outputForm = new PtGeneralMltForms1CtlOutputForm();
-    prepare(model, inputForm.validate(result), outputForm);
+    prepare(model, inputForm.validate(), outputForm);
     getService().getGreeting(inputForm, outputForm);
 
     return getRedirectUrlOnSuccess();

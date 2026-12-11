@@ -48,7 +48,7 @@ public class ItemNameKeyController extends SplibGeneral1FormController<ItemNameK
   @PostMapping(value = "action", params = "greetingButton")
   public String greeting(Model model, @Validated ItemNameKeyForm form, BindingResult result,
       RedirectAttributes redirectAttributes) throws Exception {
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     return redirectToSamePageTakingOverModel(model, true, redirectAttributes);
   }

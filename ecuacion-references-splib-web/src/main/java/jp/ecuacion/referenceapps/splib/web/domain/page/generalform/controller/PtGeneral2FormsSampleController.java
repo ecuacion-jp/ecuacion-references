@@ -46,7 +46,7 @@ public class PtGeneral2FormsSampleController extends
   public String greeting(Model model, @Validated PtGeneral2FormsSampleInputForm inputForm,
       BindingResult result, RedirectAttributes redirectAttributes) throws Exception {
     PtGeneral2FormsSampleOutputForm outputForm = new PtGeneral2FormsSampleOutputForm();
-    prepare(model, inputForm.validate(result), outputForm);
+    prepare(model, inputForm.validate(), outputForm);
     getService().getGreeting(inputForm, outputForm);
 
     // modelは画面でも使用するため引き継ぎ処理

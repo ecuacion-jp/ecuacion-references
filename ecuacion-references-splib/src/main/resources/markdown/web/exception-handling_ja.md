@@ -37,10 +37,10 @@ public class AppExceptionHandler extends SplibWebExceptionHandler {
 
 ```properties
 jp.ecuacion.splib.web.process-result-message.shown-at-each-item=true
-jp.ecuacion.splib.web.process-result-message.shown-at-the-top=false
+jp.ecuacion.splib.core.validation.add-field-error-messages-to-global-errors=false
 ```
 
-`shown-at-each-item` は該当フィールドの隣にメッセージを表示し、`shown-at-the-top` はページ上部のサマリーに表示します。紐づける特定のフィールドがない違反（クラスレベルの制約や、プロパティパスを持たないメッセージ）は、他に表示する場所がないため、これらの設定に関わらず常にページ上部に表示されます。フィールド単位のメッセージが1つでも表示される場合、下にスクロールするよう促すサマリー行が自動的にページ上部に追加されます。
+`shown-at-each-item`（既定は `true`）は該当フィールドの隣にメッセージを表示します。`add-field-error-messages-to-global-errors`（既定は `false`）は、ecuacion-splib が土台にしている `ecuacion-validation-spring-boot-starter` の設定で、メッセージを項目名入りでページ上部のサマリーにも表示します。アプリが自分で書いた `@Valid` にも同じく効きます（同じ意味の `jp.ecuacion.splib.web.process-result-message.shown-at-the-top` は 5.0.0 で削除され、設定されているとアプリの起動時にエラーになります）。紐づける特定のフィールドがない違反（`propertyPath` を持たないクラスレベルの制約や、プロパティパスを持たないメッセージ）は、他に表示する場所がないため、これらの設定に関わらず常にページ上部に表示されます。フィールド単位のメッセージが1つでも表示される場合、下にスクロールするよう促すサマリー行が自動的にページ上部に追加されます。
 
 ## 未捕捉の例外に独自ロジックを実行する
 

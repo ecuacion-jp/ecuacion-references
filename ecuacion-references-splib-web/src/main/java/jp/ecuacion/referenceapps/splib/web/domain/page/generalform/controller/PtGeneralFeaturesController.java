@@ -83,7 +83,7 @@ public class PtGeneralFeaturesController extends SplibGeneralController<PtGenera
   public String validationTrue(Model model, @Validated PtGeneralFeaturesForm form,
       BindingResult result, RedirectAttributes redirectAttributes) throws Exception {
 
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     // modelは次画面でも使用するため引き継ぎ処理
     return redirectToSamePageTakingOverModel(model, true, redirectAttributes);

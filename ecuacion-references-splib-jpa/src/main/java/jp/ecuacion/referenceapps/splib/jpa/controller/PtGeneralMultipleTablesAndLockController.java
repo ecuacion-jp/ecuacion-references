@@ -55,7 +55,7 @@ public class PtGeneralMultipleTablesAndLockController
   public String update(Model model, @Validated PtGeneralMultipleTablesAndLockForm form,
       BindingResult result) throws Exception {
 
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
     getService().action(form);
 
     return ReturnUrlBuilder.forNormalEnd(this, loginStateUtil).showSuccessMessage().getUrl();

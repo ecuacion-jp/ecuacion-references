@@ -51,7 +51,7 @@ public class PtGeneral1Form1RecordController
   public String greeting(Model model, @Validated PtGeneral1Form1RecordForm form,
       BindingResult result, RedirectAttributes redirectAttributes) throws Exception {
 
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
     getService().getGreeting(form);
 
     // modelは次画面でも使用するため引き継ぎ処理

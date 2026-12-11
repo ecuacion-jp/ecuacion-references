@@ -67,7 +67,7 @@ public class PtGeneralMltFormsMltCtlsInputController
   public String greeting(Model model, @Validated PtGeneralMltFormsMltCtlsInputForm inputForm,
       BindingResult result, RedirectAttributes redirectAttributes) throws Exception {
 
-    prepare(model, inputForm.validate(result));
+    prepare(model, inputForm.validate());
     getService().validationCheck(inputForm);
 
     // modelは次画面でも使用するため引き継ぎ処理

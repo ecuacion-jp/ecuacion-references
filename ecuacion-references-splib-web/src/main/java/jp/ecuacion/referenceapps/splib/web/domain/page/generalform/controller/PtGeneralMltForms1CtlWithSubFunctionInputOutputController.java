@@ -61,7 +61,7 @@ public class PtGeneralMltForms1CtlWithSubFunctionInputOutputController
 
     PtGeneralMltForms1CtlWithSubFunctionOutputForm outputForm =
         new PtGeneralMltForms1CtlWithSubFunctionOutputForm();
-    prepare(model, inputForm.validate(result), outputForm);
+    prepare(model, inputForm.validate(), outputForm);
 
     getService().getGreeting(inputForm, outputForm);
 

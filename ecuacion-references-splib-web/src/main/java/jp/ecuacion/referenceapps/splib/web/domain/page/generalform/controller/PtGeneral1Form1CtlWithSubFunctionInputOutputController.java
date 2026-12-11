@@ -53,7 +53,7 @@ public class PtGeneral1Form1CtlWithSubFunctionInputOutputController
       @Validated PtGeneral1Form1CtlWithSubFunctionInputOutputForm form, BindingResult result,
       RedirectAttributes redirectAttributes) throws Exception {
 
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
     getService().getGreeting(form);
 
     // modelは次画面でも使用するため引き継ぎ処理

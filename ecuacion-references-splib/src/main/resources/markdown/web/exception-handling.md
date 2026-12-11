@@ -50,13 +50,18 @@ least one must be `true`:
 
 ```properties
 jp.ecuacion.splib.web.process-result-message.shown-at-each-item=true
-jp.ecuacion.splib.web.process-result-message.shown-at-the-top=false
+jp.ecuacion.splib.core.validation.add-field-error-messages-to-global-errors=false
 ```
 
-`shown-at-each-item` places the message next to the offending field; `shown-at-the-top` places it
-in a summary at the top of the page. A violation with no specific field to attach to (a
-class-level constraint, or a message with no property path) is always shown at the top regardless
-of these settings, since there is nowhere else to put it. When at least one field-level message is
+`shown-at-each-item` (default `true`) places the message next to the offending field;
+`add-field-error-messages-to-global-errors` (default `false`), a property of
+`ecuacion-validation-spring-boot-starter` that ecuacion-splib runs on, also places it, with item
+names, in a summary at the top of the page. It also applies to `@Valid` in your own controllers.
+(`jp.ecuacion.splib.web.process-result-message.shown-at-the-top`, which had the same meaning, was
+removed in 5.0.0, and the application fails to start when it is set.) A violation with no specific
+field to attach to (a class-level constraint without `propertyPath`, or a message with no property
+path) is always shown at the top regardless of these settings, since there is nowhere else to put
+it. When at least one field-level message is
 shown, a summary line pointing users to scroll down is also added at the top automatically.
 
 ## Running your own logic on uncaught exceptions

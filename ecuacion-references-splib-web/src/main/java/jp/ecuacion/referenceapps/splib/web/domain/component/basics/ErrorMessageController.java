@@ -52,7 +52,7 @@ public class ErrorMessageController extends SplibGeneral1FormController<ErrorMes
   @PostMapping(value = "action", params = "greetinga")
   public String greeting(Model model, @Validated ErrorMessageForm form, BindingResult result,
       RedirectAttributes redirectAttributes) throws Exception {
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     String firstName = form.getGreeting().getFirstName();
     String msg = StringUtils.isEmpty(firstName) ? "Hi!" : String.format("Hi, %s!", firstName);

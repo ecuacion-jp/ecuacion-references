@@ -47,7 +47,7 @@ public class ItemPatternSimpleController extends SplibGeneral1FormController<Ite
   @PostMapping(value = "action", params = "greetingButton")
   public String greeting(Model model, @Validated ItemPatternSimpleForm form, BindingResult result,
       RedirectAttributes redirectAttributes) throws Exception {
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     String firstName = form.getGreeting().getFirstName();
     String msg = StringUtils.isEmpty(firstName) ? "Hi!" : String.format("Hi, %s!", firstName);

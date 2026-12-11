@@ -47,7 +47,7 @@ public class AdditionOfTextboxController extends SplibGeneral1FormController<Add
   @PostMapping(value = "action", params = "greetingButton")
   public String greeting(Model model, @Validated AdditionOfTextboxForm form, BindingResult result,
       RedirectAttributes redirectAttributes) throws Exception {
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     String fn = form.getGreeting().getFirstName();
     boolean fnIsEmpty = StringUtils.isEmpty(fn);

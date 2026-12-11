@@ -64,7 +64,7 @@ public class InputController
     final String tmpFilePathPc =
         SplibComponentUtil.saveUploadedFile(form.getInput().getInputTakenPhotoPc());
 
-    prepare(model, form.validate(result));
+    prepare(model, form.validate());
 
     if (!StringUtils.isEmpty(tmpFilePathFile) && new File(tmpFilePathFile).exists()) {
       Files.delete(Path.of(tmpFilePathFile));
