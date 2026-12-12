@@ -63,6 +63,22 @@ protected AuthenticationEntryPoint getAuthenticationEntryPoint() {
 }
 ```
 
+### パスワード誤りの回数制限
+
+次のプロパティで、パスワードを何度も間違えたログイン ID を、パスワードを照合せずに拒否できます。画面は他のログイン失敗と同じです。
+
+```properties
+jp.ecuacion.splib.web.login.attempt-limit.enabled=true
+# 任意（既定: 15分に10回）
+jp.ecuacion.splib.web.login.password-failure.max-attempts=10
+jp.ecuacion.splib.web.login.password-failure.window-minutes=15
+```
+
+- ログインに成功すると回数は消えます。メールで送ったリンクからパスワードを設定したときは、`SplibLoginAttemptLimit#resetPasswordFailures(loginId)` を呼んでください。
+- 回数はメモリに持つので、アプリを再起動すると消え、複数台で動かすとサーバごとに数えます。
+- 数えるのは実在するアカウントのパスワード誤りだけです（アプリの `UserDetailsService` に問い合わせます）。そのため、ランダムなログイン ID で大量に失敗させても、記録が埋まって全アカウントが締め出されることはありません。
+- `SplibWebSecurityConfigForAdmin` の管理者ログインには別の回数制限があり、別々に数えます。
+
 ### ソーシャルログイン（Google / Apple）
 
 OAuth2ソーシャルログインを有効にするには、`SplibWebSecurityConfig` の代わりに `SplibOauth2WebSecurityConfig` を継承し、そのコンストラクタに `SplibOauth2AuthSuccessHandler`・`SplibAppleClientSecretService`（Appleを使わない場合は `null`）・`ClientRegistrationRepository` を渡します。あわせて `SplibOauth2UserHandler` のBeanを登録します。コンストラクタに渡すsplibのBean（`SplibOauth2AuthSuccessHandler`・`SplibAppleClientSecretService`）と `SplibOauth2RegistrationConfirmService` は `SplibOauth2WebSecurityConfig` が登録するため、`jp.ecuacion.splib.web.oauth2` パッケージをコンポーネントスキャンする必要はありません。`SplibAppleClientSecretService` は `ecuacion.oauth2.apple.team-id` を設定したときだけ登録されます。クライアント登録自体はSpring Security標準の `spring.security.oauth2.client.*` プロパティで設定します。`ecuacion-splib-web` はこの用途に独自のプロパティを追加していません。AppleのAuthorizationコールバックは `POST`（`response_mode=form_post`）であるため、`SplibOauth2WebSecurityConfig` はこのコールバックのためだけに `/login/oauth2/code/*` をCSRF対象から除外しています。それ以外のパスはCSRF保護がかかったままです（[CSRF・トランザクショントークン](page?id=web/security/csrf-and-transaction-token&lang=ja)を参照）。
@@ -182,6 +198,8 @@ public class AppSecurityConfig extends SplibWebSecurityConfigForNoLogin {
 ## `SplibWebSecurityConfigForAdmin`
 
 （前述の `ecuacion-splib` 組み込み管理者認証とは別に、[組み込み管理者認証](page?id=web/security/builtin-admin&lang=ja)を参照）アプリ自身の管理画面向けに、独立した2つ目のログインが必要な場合に使います。`@Order(21)` で独自の `SecurityFilterChain` を登録し（`/public/admin*/**` と `/admin/**` のみにマッチ）、フォームログインは `POST /public/adminLogin/action`（`adminLogin.username`/`adminLogin.password`）、ログアウトは `POST /public/adminLogout` に紐づきます。前述の `ACCOUNT_FULL_ACCESS` と同様、`/admin/**` には予約ロール `ADMIN_FULL_ACCESS` が自動的に付与されます。
+
+2つのログイン画面は、アプリの `UserDetailsService` を共有します。そのため `UserDetailsService` は、リクエストのパスで管理者とそれ以外を分け（管理者のログイン画面は `/public/adminLogin/` の下です）、`SplibWebSecurityConfig` のログイン画面では管理者を返さないようにしてください。そうしないと、管理者がそちらの画面からログインでき、管理者ログインの守り（確認コード、セッションの確認、パスワード誤りの回数制限）が効きません。同じ理由で、`SplibWebSecurityConfig#getRoleInfo()` で管理者のロールに `/admin/**` 以外のページを許可しないでください。管理者ログインの守りは `/admin/**` にだけ効きます。
 
 ## `SplibWebSecurityConfigForSwitchUser`
 
@@ -308,9 +326,11 @@ TLS終端をリバースプロキシ（nginx、ALBなど）側で行い、アプ
 
 ```properties
 server.servlet.session.cookie.secure=true
-server.forward-headers-strategy=framework
+server.forward-headers-strategy=native
 ```
 
 リバースプロキシ側でも `X-Forwarded-Proto` ヘッダー（またはそれに相当するもの）を設定するよう
 構成する必要があります。`server.forward-headers-strategy` は、このヘッダーが実際に存在し
 信頼される場合にのみ効果を持ちます。
+
+`framework` ではなく `native` を使ってください。`native`（Tomcat の `RemoteIpValve`）は、内部のプロキシから来た `X-Forwarded-*` ヘッダーだけを信頼し、`X-Forwarded-For` の右側から接続元のアドレスを取ります。`framework`（`ForwardedHeaderFilter`）は、誰から来たヘッダーでも最も左のアドレスを採用します。プロキシがヘッダーに追記する構成（nginx の `$proxy_add_x_forwarded_for` など）では、最も左のアドレスはクライアントが自由に決められます。接続元のアドレスは監査ログと `ecuacion-splib-rest` の API キーの回数制限で使うので、`framework` ではこれらを偽装されます。プロキシのアドレスがプライベートアドレスでない場合は（Tomcat は既定で `10.0.0.0/8` や `192.168.0.0/16` などのプライベートアドレスを信頼します）、`server.tomcat.remoteip.internal-proxies` も設定してください。

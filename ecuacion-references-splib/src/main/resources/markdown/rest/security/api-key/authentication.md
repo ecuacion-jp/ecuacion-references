@@ -91,8 +91,18 @@ trusting it blindly would let an attacker spoof a fresh IP on every request and 
 entirely. Instead, if the proxy is trusted to set (and overwrite any client-supplied)
 `X-Forwarded-For` correctly, enable Spring Boot's own
 [`server.forward-headers-strategy=native`](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.customizing.programmatic)
-(or `framework`) — `getRemoteAddr()` then already reflects the real client IP by the time it
-reaches this filter, and this filter itself stays unaware the proxy exists.
+— `getRemoteAddr()` then already reflects the real client IP by the time it
+reaches this filter, and this filter itself stays unaware the proxy exists. Don't use `framework`
+(`ForwardedHeaderFilter`): it takes the left-most address of `X-Forwarded-For` from any caller,
+which the client can choose when the proxy appends to the header, so the lockout can be bypassed
+the same way. See [Form Login & Access Control](page?id=web/security/form-login&lang=en) for the
+details.
+
+**The number of IPs:** at most 10,000 source IPs are kept. When it's full even after removing the
+stale ones (many IPs failing in a short time, which means an attack), the failures of an IP not
+kept yet are not counted, and a warning is logged. Rejecting such IPs instead would lock out every
+new legitimate client during the attack, while API keys are long enough not to be guessed even
+without the lockout.
 
 ## On success
 

@@ -79,6 +79,28 @@ protected AuthenticationEntryPoint getAuthenticationEntryPoint() {
 }
 ```
 
+### Limiting wrong passwords
+
+A login ID with too many wrong passwords can be rejected without checking the password, by the
+following properties. The page is the same as other login failures.
+
+```properties
+jp.ecuacion.splib.web.login.attempt-limit.enabled=true
+# optional (default: 10 times in 15 minutes)
+jp.ecuacion.splib.web.login.password-failure.max-attempts=10
+jp.ecuacion.splib.web.login.password-failure.window-minutes=15
+```
+
+- The count is removed when the login succeeds. Call
+  `SplibLoginAttemptLimit#resetPasswordFailures(loginId)` after a password is set by a link sent
+  by mail.
+- The count is kept in memory: it's lost when the application restarts, and counted per server
+  when the application runs on more than one server.
+- Only the wrong passwords of the existing accounts are counted (it asks the application's
+  `UserDetailsService`), so failing with many random login IDs doesn't fill the count and lock
+  every account out.
+- The admin login of `SplibWebSecurityConfigForAdmin` has its own limit, counted separately.
+
 ### Social login (Google / Apple)
 
 To enable OAuth2 social login, extend `SplibOauth2WebSecurityConfig` instead of
@@ -230,6 +252,14 @@ the built-in `ecuacion-splib` admin authentication — see
 form login at `POST /public/adminLogin/action` (`adminLogin.username` / `adminLogin.password`) and
 logout at `POST /public/adminLogout`. Like the reserved `ACCOUNT_FULL_ACCESS` role above,
 `/admin/**` is automatically granted to a reserved `ADMIN_FULL_ACCESS` role.
+
+Both login pages share the application's `UserDetailsService`, so it must tell the admins from the
+others by the path of the request (the admin login page is under `/public/adminLogin/`), and must
+not return the admins on the login page of `SplibWebSecurityConfig`. Otherwise an admin could log
+in on that page, which the protection of the admin login (the login code, the session check and
+the limit of wrong passwords) doesn't cover. For the same reason, don't give the roles of the
+admins access to the pages outside `/admin/**` through `SplibWebSecurityConfig#getRoleInfo()`:
+the protection of the admin login applies to `/admin/**` only.
 
 ## `SplibWebSecurityConfigForSwitchUser`
 
@@ -391,9 +421,11 @@ If your application is deployed behind such a proxy, set both of the following y
 
 ```properties
 server.servlet.session.cookie.secure=true
-server.forward-headers-strategy=framework
+server.forward-headers-strategy=native
 ```
 
 The reverse proxy must also be configured to set the `X-Forwarded-Proto` header (or equivalent) —
 `server.forward-headers-strategy` only has an effect once that header is actually present and
 trusted.
+
+Use `native`, not `framework`. `native` (Tomcat's `RemoteIpValve`) trusts the `X-Forwarded-*` headers only from the internal proxies, and takes the client address from the right of `X-Forwarded-For`. `framework` (`ForwardedHeaderFilter`) takes the left-most address from any caller, which the client can choose when the proxy appends to the header (like nginx's `$proxy_add_x_forwarded_for`). The client address is used by the audit log and by the rate limit of API keys of `ecuacion-splib-rest`, so with `framework` they can be forged. If the proxy's address is not a private one (Tomcat trusts private addresses such as `10.0.0.0/8` and `192.168.0.0/16` by default), set `server.tomcat.remoteip.internal-proxies` too.
