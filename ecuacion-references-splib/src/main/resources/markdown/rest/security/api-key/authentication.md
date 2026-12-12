@@ -70,8 +70,11 @@ database). Once a source IP accumulates `max-failures` mismatches within `window
 locked out for `lockout-seconds` — rejected with the same generic `401` above, without even
 attempting a key comparison. This also bounds the CPU cost of `BCRYPT` mode: an attacker forcing a
 bcrypt comparison against every registered key on every guess gets cut off after `max-failures`
-guesses rather than being able to repeat indefinitely. A successful match clears the count for that
-IP.
+guesses rather than being able to repeat indefinitely. A successful match doesn't clear the count:
+otherwise a client with a key of its own could try the keys of the other clients without limit, by
+succeeding once every few failures. The failures are forgotten when `window-seconds` passes. While
+an IP is locked out, the rejection is logged only once per lockout, so that the rejected requests
+don't fill the log.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -108,10 +111,10 @@ without the lockout.
 
 A successful match authenticates the request as `apiKeyId` (or `"api-key-client"` if no
 `X-Api-Key-Id` was sent) with the `ROLE_API_KEY` authority. Whether `/api/key/**` is reachable at
-all is already decided by this point — the filter's own rejection — so the authorization rule
-behind it is just `permitAll`, and `ROLE_API_KEY` doesn't restrict access on its own. Use it in a
-controller, e.g. `@PreAuthorize("hasAuthority('ROLE_API_KEY')")`, to tell whether a given call came
-in via API-key authentication.
+all is already decided by this point — the filter's own rejection. The authorization rule behind it
+requires `ROLE_API_KEY` as well, so that a request is still rejected if a path skipping the filter
+is ever added. Use it in a controller, e.g. `@PreAuthorize("hasAuthority('ROLE_API_KEY')")`, to
+tell whether a given call came in via API-key authentication.
 
 ## Giving different keys different authorities
 

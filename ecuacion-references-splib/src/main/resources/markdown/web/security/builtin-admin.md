@@ -50,6 +50,24 @@ effect immediately, without a restart.
 
 The credentials are sent with every request, so serve the application over HTTPS.
 
+## Limit of wrong passwords
+
+Wrong passwords are counted per source IP, since the username is fixed and limiting them per
+username would lock out the real admin as well. An IP with too many wrong passwords is rejected
+with `401` without checking the password, until the window passes. A successful authentication
+doesn't clear the count.
+
+| Property | Meaning |
+| --- | --- |
+| `jp.ecuacion.splib.web.builtin-admin-login.failure.max-attempts` | The number of wrong passwords allowed per IP in the window. Default: `10`. |
+| `jp.ecuacion.splib.web.builtin-admin-login.failure.window-minutes` | The window in minutes in which the wrong passwords are counted. Default: `15`. |
+
+The IP is `HttpServletRequest.getRemoteAddr()`. Behind a reverse proxy, set
+`server.forward-headers-strategy=native` (see
+[Form Login & Access Control](page?id=web/security/form-login&lang=en)). The counts are kept in
+memory, up to 10,000 IPs. When it's full (many IPs failing in a short time), the IPs not counted
+yet are also rejected until the window passes.
+
 ## Fails closed, not open
 
 If **neither** property is set, no authentication is possible at all — indistinguishable from a
