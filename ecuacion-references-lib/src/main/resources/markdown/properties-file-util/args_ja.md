@@ -81,6 +81,16 @@ Arg.formattedString("{0} #{required}", Arg.message("field.name"))
 // => "名前 （必須）"
 ```
 
+**利用者が入力した値（やアプリ外部から来た値）を、書式の文字列に入れないでください。** 書式の中の `#{...}` は解決されます。`#{application:...}` もその対象で、`application.properties`（ecuacion-splib では Spring の `Environment`）の `spring.datasource.password` のような任意のキーを読めます。書式を利用者が決められると、それらを読み出されてしまいます。そうした値は引数として渡してください。引数は `#{...}` を解決したあとで埋め込まれるため、引数の中の `#{...}` はそのまま残ります。
+
+```java
+// NG: 利用者が "#{application:spring.datasource.password}" を送れる
+Arg.formattedString(userInput + " #{required}")
+
+// OK
+Arg.formattedString("{0} #{required}", userInput)
+```
+
 ### Arg.itemName(String) / Arg.constant(String) / Arg.enumName(String) — 他ファイル種別から参照
 
 `messages.properties` 以外のファイル種別のキーを参照したい場合に使います。

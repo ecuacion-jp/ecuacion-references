@@ -84,6 +84,21 @@ Arg.formattedString("{0} #{required}", Arg.message("field.name"))
 // => "Full Name (required)"
 ```
 
+**Never put a value from users (or from outside the application) in the format string.** The
+`#{...}` in it are resolved, including `#{application:...}`, which reads any key of
+`application.properties` (and, with ecuacion-splib, of Spring's `Environment`), like
+`spring.datasource.password`. A user who can choose the format string can read them. Pass such a
+value as an argument instead: the arguments are put in after `#{...}` are resolved, so `#{...}` in
+them are left as they are.
+
+```java
+// NG: the user can send "#{application:spring.datasource.password}".
+Arg.formattedString(userInput + " #{required}")
+
+// OK
+Arg.formattedString("{0} #{required}", userInput)
+```
+
 ### Arg.itemName(String) / Arg.constant(String) / Arg.enumName(String) — Reference Other File Types
 
 Used when you want to reference keys from file types other than `messages.properties`.

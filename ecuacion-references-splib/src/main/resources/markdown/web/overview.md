@@ -41,6 +41,27 @@ Both fall back to the safe, restrictive behavior rather than silently doing noth
 half-configured application fails loudly (every page denied) rather than quietly serving
 unprotected pages.
 
+## Content Security Policy
+
+`ecuacion-splib-web` doesn't send a `Content-Security-Policy` header, and doesn't support a strict
+one yet: its templates (`page-base.html`, `components*.html`, `error.html` and so on) use inline
+`<script>` elements and inline styles, and `page-base.html` loads Bootstrap's JavaScript from
+`https://cdn.jsdelivr.net`. A policy without `'unsafe-inline'` (or with nonces) breaks them.
+
+To add a policy anyway, for example to restrict where pages can be framed or where forms can be
+sent, set the header at the reverse proxy or with a servlet filter, allowing what the templates
+use. The following is a starting point. Check the browser's console on your pages, since your own
+templates may need more.
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'self'
+```
+
+With `'unsafe-inline'`, the policy doesn't stop an injected inline script. Escaping output (as
+Thymeleaf's `th:text` does) stays the main protection against XSS.
+
 ## Dependencies
 
 `ecuacion-splib-web` depends on `ecuacion-splib-core`, `ecuacion-splib-ui` and `ecuacion-splib-webmvc`, and pulls in

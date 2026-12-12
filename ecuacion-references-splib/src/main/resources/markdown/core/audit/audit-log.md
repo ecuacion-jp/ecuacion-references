@@ -21,6 +21,19 @@ Include `logback-spring-audit-log.xml` after `logback-spring-appenders.xml`.
 
 Records are written to `${log-dir}/${project-name}-audit.log`, one JSON object per line (with no timestamp or log level prefix). They are not written to any other log. Remove old files with `ecuacion-tool-housekeep-files`, like the other log files.
 
+The archived files have a limit of their total size, like the other log files of
+`logback-spring-appenders.xml`: when it's exceeded, the oldest archives are deleted, so that a
+flood of log lines (for example, requests rejected during an attack) cannot fill the disk. Copy the
+archives elsewhere before they are deleted, if they must be kept for longer.
+
+| Property | Default | Applies to |
+| --- | --- | --- |
+| `jp.ecuacion.splib.core.log.audit.total-size-cap` | `5GB` | The audit log |
+| `jp.ecuacion.splib.core.log.detail.total-size-cap` | `5GB` | The detail log |
+| `jp.ecuacion.splib.core.log.error.total-size-cap` | `1GB` | The error log |
+| `jp.ecuacion.splib.core.log.summary.total-size-cap` | `1GB` | The summary log of `ecuacion-splib-batch` |
+| `jp.ecuacion.splib.core.log.max-history` | `3650` | All of the above: the archives older than this number of days are deleted.<br>logback applies the total size only when this is set. |
+
 Without `logback-spring-audit-log.xml`, records go wherever the root logger goes (e.g. the console in a local environment). When the root logger's level is `WARN` or coarser they are not written at all, and a warning is logged at startup.
 
 ### Behind a reverse proxy
@@ -49,7 +62,7 @@ The client IP address is recorded from `HttpServletRequest#getRemoteAddr()`. For
 | `operationId` | The ID of the operation (a UUID).<br>It is the same value as `operation_id` of the `revinfo` table of the [data change history](page?id=core/audit/data-change-history&lang=en), so the data the operation changed, and how, can be traced from it.<br>`null` except for `OPERATION`. |
 | `eventType` | The kind (see the table above). |
 | `result` | The result.<br>One of `SUCCESS`, `FAILURE` (a rejected login or authentication), `BUSINESS_ERROR` and `SYSTEM_ERROR`.<br>See "How the result is decided" below. |
-| `actor` | Who did it.<br>`Authentication#getName()` (the logged-in username), and `null` when not logged in.<br>For a failed login, the username as typed. |
+| `actor` | Who did it.<br>`Authentication#getName()` (the logged-in username), and `null` when not logged in.<br>For a failed login, the username as typed.<br>The part over 100 characters is cut, and `...` is appended. |
 | `originalActor` | During a switch user only, the original administrator.<br>During a switch user, `actor` is the switched user and `originalActor` the administrator (records of starting and exiting the switch user take the same form). |
 | `clientIp` | The client IP address. |
 | `sessionIdSuffix` | The last 8 characters of the session ID, to relate records of the same session.<br>`null` for a request without a session (no session is created for recording). |

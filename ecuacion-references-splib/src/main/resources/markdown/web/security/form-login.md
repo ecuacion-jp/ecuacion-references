@@ -63,6 +63,16 @@ Form login is wired to `POST /public/login/action` (username/password parameter 
 whatever `getRoleInfo()` returns — useful for a group administrator or power-user role that needs
 full access to that area without listing every sub-path by hand.
 
+### Naming the admin roles
+
+Name every admin role so that it starts with `ADMIN` (the authority `ROLE_ADMIN...`, like
+`ADMIN_FULL_ACCESS`). ecuacion-splib tells an admin from a general user by this prefix: a user
+with such a role is treated as an admin, for example by the controller advice which narrows the
+data an admin can see (the AdminScope filter), and by the switch user, which rejects switching to
+an admin. An admin role named otherwise is treated as a general user's, so the AdminScope filter
+is not applied to it, and its user may be able to see all the data. Conversely, don't give a role
+starting with `ADMIN` to a general user.
+
 ### Destination when not logged in
 
 When a page that requires login is accessed without login, the user is redirected to
@@ -298,6 +308,24 @@ public class AppSwitchUserConfig extends SplibWebSecurityConfigForSwitchUser {
   `getSwitchingUserFailurePagePath()` on failure.
 - `POST /account/exitUser` — ends impersonation and returns to the original user, redirecting to
   `getExitingUserDonePagePath()`.
+
+### Restricting the users to switch to
+
+The user to switch to is found by the app's `UserDetailsService`, and then checked by
+`canSwitchTo(admin, target)`. When it returns `false`, starting impersonation fails. By default,
+it rejects a user with a role starting with `ROLE_ADMIN`, so that an admin cannot act as another
+(maybe more privileged) admin.
+
+Impersonation is started in a filter, so the data restrictions of the admin (like the AdminScope
+filter) do not apply to finding the user. To restrict the users further, for example to the users
+of the groups the admin can see, override `canSwitchTo`.
+
+```java
+@Override
+protected boolean canSwitchTo(@Nullable Authentication admin, UserDetails target) {
+  return super.canSwitchTo(admin, target) && isVisibleTo(admin, target.getUsername());
+}
+```
 
 ### Deciding the pages per request
 

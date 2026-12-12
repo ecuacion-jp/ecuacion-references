@@ -24,6 +24,20 @@
 
 どちらも、何も起きない形で黙って通過させるのではなく、安全側・制限側の挙動にフォールバックします。そのため、設定が中途半端なアプリケーションは、無防備なページを黙って配信するのではなく、すべてのページがアクセス拒否になるという分かりやすい形で失敗します。
 
+## Content Security Policy
+
+`ecuacion-splib-web` は `Content-Security-Policy` ヘッダーを送らず、厳しいポリシーにもまだ対応していません。テンプレート（`page-base.html`、`components*.html`、`error.html` など）がインラインの `<script>` 要素やインラインのスタイルを使い、`page-base.html` が Bootstrap の JavaScript を `https://cdn.jsdelivr.net` から読み込むためです。`'unsafe-inline'` を許さない（または nonce を使う）ポリシーでは、これらが動きません。
+
+それでもポリシーを付けたい場合（フレームへの埋め込み先やフォームの送信先を制限したい場合など）は、テンプレートが使うものを許したうえで、リバースプロキシかサーブレットフィルターでヘッダーを付けてください。次の例を出発点にしてください。アプリ自身のテンプレートでさらに許可が要ることもあるので、ブラウザのコンソールで確認してください。
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'self'
+```
+
+`'unsafe-inline'` を許すので、このポリシーでは埋め込まれたインラインスクリプトは止められません。XSS 対策の中心は、引き続き出力のエスケープ（Thymeleaf の `th:text` など）です。
+
 ## 依存関係
 
 `ecuacion-splib-web` は `ecuacion-splib-core`・`ecuacion-splib-ui`・`ecuacion-splib-webmvc` に依存し、`spring-boot-starter-webmvc`、`spring-boot-starter-security`、`spring-boot-starter-thymeleaf`（layout-dialectとSpring Security用Thymeleaf拡張を含む）を取り込みます。Tomcat自体は提供しないため、アプリケーション側で `spring-boot-starter-tomcat` を `provided` スコープで追加してください。`spring-boot-starter-oauth2-client` も取り込まないため、OAuth2ソーシャルログイン（[フォームログイン・アクセス制御](page?id=web/security/form-login&lang=ja)を参照）を使う場合は、アプリケーション側で依存に追加してください。

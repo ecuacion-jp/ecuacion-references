@@ -89,6 +89,13 @@ Only changes made through JPA entities are recorded. The following are not:
 
 With `ecuacion-tool-housekeep-db`, make the `revinfo` table the target (`rev` as the ID column, `revtstmp` for the date condition) and each history table a related table (joined by `rev`), and old revisions are deleted together with their history rows. A history table has a two-column primary key (the original table's primary key and `rev`), so it cannot be a target by itself.
 
+## Secrets
+
+Put `@NotAudited` on every column holding a secret, like a password hash, a token, or an API key
+(or its hash). Otherwise every value it ever had stays in the history table, even after it's
+changed (for example, a password hash before a password change, which can be attacked offline if
+the table leaks). When a whole entity holds secrets only, don't put `@Audited` on it.
+
 ## Personal data
 
 History tables keep the values after each change as they are. Removing personal data from the original row leaves the values before the removal in the history.

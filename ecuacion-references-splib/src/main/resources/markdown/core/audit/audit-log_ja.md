@@ -21,6 +21,16 @@ jp.ecuacion.splib.core.audit-log.enabled=true
 
 記録は `${log-dir}/${project-name}-audit.log` に、1 件 1 行の JSON で出力されます（行の先頭に日時やログレベルは付きません）。ほかのログには出力されません。古いファイルは、ほかのログファイルと同じく `ecuacion-tool-housekeep-files` で削除してください。
 
+アーカイブしたファイルには、`logback-spring-appenders.xml` のほかのログと同じく、合計サイズの上限があります。上限を超えると古いアーカイブから削除されます。大量のログ（攻撃中に拒否したリクエストなど）でディスクが埋まらないようにするためです。長く保管する必要がある場合は、削除される前に別の場所へコピーしてください。
+
+| プロパティ | デフォルト | 対象 |
+| --- | --- | --- |
+| `jp.ecuacion.splib.core.log.audit.total-size-cap` | `5GB` | 監査ログ |
+| `jp.ecuacion.splib.core.log.detail.total-size-cap` | `5GB` | 詳細ログ |
+| `jp.ecuacion.splib.core.log.error.total-size-cap` | `1GB` | エラーログ |
+| `jp.ecuacion.splib.core.log.summary.total-size-cap` | `1GB` | `ecuacion-splib-batch` のサマリーログ |
+| `jp.ecuacion.splib.core.log.max-history` | `3650` | 上記すべて。<br>この日数より古いアーカイブを削除します。<br>logback は、これが設定されているときだけ合計サイズの上限を適用します。 |
+
 `logback-spring-audit-log.xml` を include しない場合、記録はルートロガーの出力先（ローカル環境ならコンソール等）に出力されます。ルートロガーのレベルが `WARN` 以上の場合は出力されないため、その状態で起動すると警告がログに出力されます。
 
 ### リバースプロキシの背後で動かす場合
@@ -49,7 +59,7 @@ jp.ecuacion.splib.core.audit-log.enabled=true
 | `operationId` | 操作ごとの ID（UUID）。<br>[データの変更履歴](page?id=core/audit/data-change-history&lang=ja)の `revinfo` 表の `operation_id` と同じ値なので、<br>この操作でどのデータがどう変わったかをたどれます。<br>`OPERATION` 以外では `null` です。 |
 | `eventType` | 種類（上の表を参照）。 |
 | `result` | 結果。<br>`SUCCESS`（成功）、`FAILURE`（ログイン・認証の失敗）、`BUSINESS_ERROR`（業務エラー）、`SYSTEM_ERROR`（システムエラー）のいずれかです。<br>判定方法は後述の「結果の判定」を参照してください。 |
-| `actor` | 操作した人。<br>`Authentication#getName()`（ログインしたユーザー名）で、ログインしていない場合は `null` です。<br>ログインの失敗では、入力されたユーザー名がそのまま記録されます。 |
+| `actor` | 操作した人。<br>`Authentication#getName()`（ログインしたユーザー名）で、ログインしていない場合は `null` です。<br>ログインの失敗では、入力されたユーザー名がそのまま記録されます。<br>100 文字を超える部分は切り捨て、末尾に `...` を付けます。 |
 | `originalActor` | 代理ログイン中のみ、元の管理者。<br>代理ログイン中は、`actor` がなりすまし先のユーザー、`originalActor` が管理者になります（代理ログインの開始・終了の記録も同じ形です）。 |
 | `clientIp` | 接続元の IP アドレス。 |
 | `sessionIdSuffix` | セッション ID の末尾 8 文字（同じセッションの記録を関連付けるため）。<br>セッションが無いリクエストでは `null` です（記録のためにセッションを作ることはありません）。 |

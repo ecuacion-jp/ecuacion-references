@@ -51,6 +51,10 @@ public class AppSecurityConfig extends SplibWebSecurityConfig {
 
 `getRoleInfo()` が返す内容に加えて、`/account/**` には予約ロール `ACCOUNT_FULL_ACCESS` が自動的に付与されます。グループ管理者やパワーユーザーのロールに、サブパスを一つひとつ列挙することなくこの領域への全アクセス権を与えたい場合に便利です。
 
+### 管理者のロールの名前
+
+管理者のロールは、すべて `ADMIN` で始まる名前にしてください（権限としては `ADMIN_FULL_ACCESS` のような `ROLE_ADMIN...`）。ecuacion-splib は、この接頭辞で管理者と一般ユーザーを区別します。たとえば、管理者が見られるデータを絞る controller advice（AdminScope のフィルタ）や、管理者へのなりすましを拒否する switch user は、このロールを持つユーザーを管理者として扱います。ほかの名前の管理者ロールは一般ユーザーのロールとして扱われるため、AdminScope のフィルタが掛からず、全データが見えてしまうことがあります。逆に、一般ユーザーには `ADMIN` で始まるロールを付けないでください。
+
 ### 未ログイン時の移動先
 
 ログインが必要なページに未ログインでアクセスされたとき、デフォルトでは `getAccessDeniedPage()` にリダイレクトします。移動先を変えたい場合（例えばログイン画面に移したい場合）は、`getAuthenticationEntryPoint()` をオーバーライドして独自の `AuthenticationEntryPoint` を返します。元のリクエストは、entry point が呼ばれる前にSpring Securityの `RequestCache` に保存されるため、entry point を差し替えても、OAuth2ログイン後には元のページに戻ります。
@@ -232,6 +236,19 @@ public class AppSwitchUserConfig extends SplibWebSecurityConfigForSwitchUser {
 
 - `POST /admin/switchUser`（パラメータ `switchUser.username`）は指定したユーザーへのなりすましを開始し、成功時は `getSwitchingUserDonePagePath()`、失敗時は `getSwitchingUserFailurePagePath()` にリダイレクトします。
 - `POST /account/exitUser` はなりすましを終了して元のユーザーに戻り、`getExitingUserDonePagePath()` にリダイレクトします。
+
+### なりすまし先を制限する
+
+なりすまし先のユーザーは、アプリの `UserDetailsService` で探したあと、`canSwitchTo(admin, target)` で確認します。`false` を返すと、なりすましの開始は失敗します。既定では、`ROLE_ADMIN` で始まるロールを持つユーザーを拒否します。管理者が、ほかの（より権限の強いかもしれない）管理者として操作できないようにするためです。
+
+なりすましはフィルタで開始するため、ユーザーを探す処理には管理者のデータ制限（AdminScope のフィルタなど）が効きません。管理者が見られるグループのユーザーだけに絞るなど、さらに制限したい場合は `canSwitchTo` をオーバーライドします。
+
+```java
+@Override
+protected boolean canSwitchTo(@Nullable Authentication admin, UserDetails target) {
+  return super.canSwitchTo(admin, target) && isVisibleTo(admin, target.getUsername());
+}
+```
 
 ### リクエストごとに移る画面を決める
 
