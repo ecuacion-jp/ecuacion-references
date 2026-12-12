@@ -69,9 +69,9 @@ bcrypt は意図的に低速なアルゴリズムなので、複数の値と比�
 
 インメモリであるため、再起動でカウントはリセットされ、ロードバランサ配下の複数インスタンス間でも共有されません（各インスタンスが送信元IPを個別に追跡します）。本モジュールの通常の想定デプロイ（単一インスタンス）であれば、DBを不要にする代わりのトレードオフとして許容範囲です。
 
-**リバースプロキシ配下の場合:** 送信元IPは `HttpServletRequest.getRemoteAddr()`（直接のTCP接続相手）です。追加設定なしにリバースプロキシ（nginx、ALB等）配下に置くと、すべてのリクエストでプロキシ自身のアドレスになり、配下の全トラフィックが1つのIPにまとめられてしまいます。これへの対処として `X-Forwarded-For` をここで信頼するのは避けてください — 直接の呼び出し元も自由に設定できるヘッダーなので、これを無条件に信頼すると攻撃者はリクエストごとに新しいIPを詐称してロックアウトを完全に回避できてしまいます。代わりに、プロキシが `X-Forwarded-For` を正しく設定（かつクライアント由来の値を上書き）することを信頼できるなら、Spring Boot 標準の
-[`server.forward-headers-strategy=native`](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.customizing.programmatic)
-（または `framework`）を有効にしてください。これにより、このフィルターに到達する時点で `getRemoteAddr()` 自体が既に実クライアントIPを返すようになり、このフィルター自体はプロキシの存在を意識せずに済みます。
+**リバースプロキシ配下の場合:** 送信元IPは `HttpServletRequest.getRemoteAddr()`（直接のTCP接続相手）です。追加設定なしにリバースプロキシ（nginx、ALB等）配下に置くと、すべてのリクエストでプロキシ自身のアドレスになり、配下の全トラフィックが1つのIPにまとめられてしまいます。これへの対処として `X-Forwarded-For` をここで信頼するのは避けてください — 直接の呼び出し元も自由に設定できるヘッダーなので、これを無条件に信頼すると攻撃者はリクエストごとに新しいIPを詐称してロックアウトを完全に回避できてしまいます。代わりに、プロキシが `X-Forwarded-For` を正しく設定（かつクライアント由来の値を上書き）することを信頼できるなら、Spring Boot 標準の [`server.forward-headers-strategy=native`](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.customizing.programmatic) を有効にしてください。これにより、このフィルターに到達する時点で `getRemoteAddr()` 自体が既に実クライアントIPを返すようになり、このフィルター自体はプロキシの存在を意識せずに済みます。`framework`（`ForwardedHeaderFilter`）は使わないでください。誰から来たヘッダーでも `X-Forwarded-For` の最も左のアドレスを採用するため、プロキシがヘッダーに追記する構成ではクライアントがアドレスを自由に決められ、同じようにロックアウトを回避されます。詳しくは [フォームログインとアクセス制御](page?id=web/security/form-login&lang=ja) を参照してください。
+
+**IP の件数:** 記録する送信元IPは最大 10,000 件です。古い記録を消しても満杯のままのとき（短時間に多数の IP が失敗している、つまり攻撃を受けている状態）は、まだ記録していない IP の失敗は数えず、警告をログに出します。こうした IP を拒否する方式にすると、攻撃の間は新しい正規クライアントがすべて締め出されます。一方、API キーは十分な長さがあり、ロックアウトが無くても推測されないことを前提としています。
 
 ## 認証成功時
 
