@@ -50,8 +50,7 @@
 
 	<div th:fragment="box-5" th:remove="tag">
 		<div th:replace="~{bootstrap/components-input :: inputText('validationTest', '')}"></div>
-		<div th:replace="~{bootstrap/components-input :: submitButton('validationTrue', #{PT_GENERAL_FEATURES_VALIDATION_TRUE_BUTTON}, '')}"></div>
-		<div th:replace="~{bootstrap/components-input :: submitButton('validationFalse', #{PT_GENERAL_FEATURES_VALIDATION_FALSE_BUTTON}, '')}"></div>
+		<div th:replace="~{bootstrap/components :: layoutCluster(~{ :: validationButtons}, 'layoutItem=buttons')}"></div>
 	</div>
 
 	<div th:fragment="box-6" th:remove="tag">
@@ -59,8 +58,17 @@
 	</div>
 
 	<div th:fragment="box-7" th:remove="tag">
+		<div th:replace="~{bootstrap/components :: layoutCluster(~{ :: redirectButtons}, 'layoutItem=buttons')}"></div>
+	</div>
+
+	<th:block th:if="false"><div th:fragment="validationButtons" th:remove="tag">
+		<div th:replace="~{bootstrap/components-input :: submitButton('validationTrue', #{PT_GENERAL_FEATURES_VALIDATION_TRUE_BUTTON}, '')}"></div>
+		<div th:replace="~{bootstrap/components-input :: submitButton('validationFalse', #{PT_GENERAL_FEATURES_VALIDATION_FALSE_BUTTON}, '')}"></div>
+	</div></th:block>
+
+	<th:block th:if="false"><div th:fragment="redirectButtons" th:remove="tag">
 		<div th:replace="~{bootstrap/components-input :: submitButton('redirectOnSuccess', #{PT_GENERAL_FEATURES_REDIRECT_ON_SUCCESS_BUTTON}, '')}"></div>
 		<div th:replace="~{bootstrap/components-input :: submitButton('redirectOnAppException', #{PT_GENERAL_FEATURES_REDIRECT_ON_FAIL_BUTTON}, '')}"></div>
-	</div>
+	</div></th:block>
 </body>
 </html>
