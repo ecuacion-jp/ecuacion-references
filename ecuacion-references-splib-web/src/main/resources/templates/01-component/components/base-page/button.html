@@ -41,7 +41,6 @@
 			} }, '')}"></tr>
 		</table>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.button.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: scriptButton('basic', 'script button', '')}"></div>
 		<script>
 			document.getElementById('basic').addEventListener('click', function() {alert('Hello, script button.');});
@@ -55,7 +54,6 @@
 			} }, '')}"></tr>
 		</table>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.button.options.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: scriptButton('options', 'go to google!', 'backgroundColorClass=bg-secondary')}"></div>
 		<script>
 			document.getElementById('options').addEventListener('click', function() {location.href='http://www.google.com';});
@@ -64,10 +62,12 @@
 	
 	<div th:fragment="box-interButtonSpace" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.button.interButtonSpace.code', '')}"></div>
-		<div class="mt-5"></div>
-		<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace1', 'interButtonSpace 1', '')}"></div>
-		<div th:replace="~{bootstrap/components :: interButtonSpace('')}"></div>
-		<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace2', 'interButtonSpace 2', '')}"></div>
+		<!--/* ボタンを横に並べて見せるので、1 つの div にまとめて stack の 1 つの項目にする */-->
+		<div>
+			<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace1', 'interButtonSpace 1', '')}"></div>
+			<div th:replace="~{bootstrap/components :: interButtonSpace('')}"></div>
+			<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace2', 'interButtonSpace 2', '')}"></div>
+		</div>
 	</div>
 	
 </body>

@@ -38,7 +38,7 @@
 	<div th:fragment="box-navbarRoot" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle('component.base-page.navbar.navbarRoot.argument.title', 'component.base-page.navbar.navbarRoot.argument.paragraph-1', '')}"></div>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarRoot.code', '')}"></div>
-		<div th:replace="~{bootstrap/components :: paragraph('component.base-page.navbar.navbarRoot.argument.paragraph-2', 'mt=5')}"></div>
+		<div th:replace="~{bootstrap/components :: paragraph('component.base-page.navbar.navbarRoot.argument.paragraph-2', '')}"></div>
 		<table class="table table-striped text-nowrap table-bordered">
 			<tr th:replace="~{bootstrap/components :: staticTableHeaderWithLine(${ {'引数', '型', '説明'} }, '')}"></tr>
 			<tr th:replace="~{bootstrap/components :: staticTableBodyWithLines(${ {
@@ -50,9 +50,8 @@
 					{ 'options', 'string', 'options を指定' }
 			} }, '')}"></tr>
 		</table>
-		<div th:replace="~{bootstrap/components :: paragraph('component.base-page.navbar.navbarRoot.argument.paragraph-3', 'mt=5')}"></div>
+		<div th:replace="~{bootstrap/components :: paragraph('component.base-page.navbar.navbarRoot.argument.paragraph-3', '')}"></div>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarRoot.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{bootstrap/components :: nullFragment}, 
 				'app menu', '/images/bootstrap-logo.svg', '/public/show/page?id=home', ~{bootstrap/components :: nullFragment},'')}"></div>
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle('component.base-page.navbar.navbarRoot.options.title', 'component.base-page.navbar.navbarRoot.options.paragraph', '')}"></div>
@@ -64,12 +63,10 @@
 			} }, '')}"></tr>
 		</table>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarRoot.options.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{bootstrap/components :: nullFragment}, 'app menu', '', '', 
 				~{bootstrap/components :: nullFragment}, 'backgroundColorClass=bg-secondary,isBackgroundGradient=false')}"></div>
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle('component.base-page.navbar.navbarRoot.leftAndRight.title', 'component.base-page.navbar.navbarRoot.leftAndRight.paragraph-1', '')}"></div>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarRoot.leftAndRight.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarRootLeftAndRight}, 'app menu', '', '', 
 				~{ :: fragmentNavbarRootLeftAndRight}, '')}"></div>
 
@@ -84,7 +81,6 @@
 
 	<div th:fragment="box-navbarMenuItem" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarMenuItem.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarMenuItem}, 'app menu', '', '', ~{bootstrap/components :: nullFragment}, '')}"></div>
 		
 		<th:block th:if="false"><div th:fragment="fragmentNavbarMenuItem" th:remove="tag">
@@ -102,7 +98,6 @@
 
 	<div th:fragment="box-navbarSubMenu" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarSubMenu.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarSubMenuLeft}, 'app menu', '', '', ~{ :: fragmentNavbarSubMenuRight}, '')}"></div>
 		
 		<th:block th:if="false"><div th:fragment="fragmentNavbarSubMenuLeft" th:remove="tag">
@@ -137,7 +132,6 @@
 			} }, '')}"></tr>
 		</table>
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarDropDownMenuItem.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarDropDownMenuItemSample}, 'app menu', '', '', ~{bootstrap/components :: nullFragment}, '')}"></div>
 
 		<th:block th:if="false"><div th:fragment="fragmentNavbarDropDownMenuItemSample" th:remove="tag">
@@ -151,7 +145,6 @@
 
 	<div th:fragment="box-navbarDropDownSubMenu" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarDropDownSubMenu.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarDropDownSubMenuMenu}, 'app menu', '', '', ~{bootstrap/components :: nullFragment}, '')}"></div>
 
 		<th:block th:if="false"><div th:fragment="fragmentNavbarDropDownSubMenuMenu" th:remove="tag">
@@ -178,7 +171,6 @@
 
 	<div th:fragment="box-navbarDropDownMenuDivider" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarDropDownMenuDivider.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarDropDownMenuDivider}, 'app menu', '', '', ~{bootstrap/components :: nullFragment}, '')}"></div>
 
 		<th:block th:if="false"><div th:fragment="fragmentNavbarDropDownMenuDivider" th:remove="tag">
@@ -194,7 +186,6 @@
 	
 	<div th:fragment="box-navbarDropDownMenuGroupLabel" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.navbar.navbarDropDownMenuGroupLabel.basic.code', '')}"></div>
-		<div class="mt-5"></div>
 		<div th:replace="~{bootstrap/components :: navbarRoot(~{ :: fragmentNavbarDropDownMenuGroupLabel}, 'app menu', '', '', ~{bootstrap/components :: nullFragment}, '')}"></div>
 
 		<th:block th:if="false"><div th:fragment="fragmentNavbarDropDownMenuGroupLabel" th:remove="tag">

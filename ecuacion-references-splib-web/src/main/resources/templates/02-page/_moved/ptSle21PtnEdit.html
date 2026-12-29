@@ -25,7 +25,7 @@
 <body>
 
 	<div layout:fragment="edit-fields-content" th:remove="tag">
-		<div class="row mb-5">
+		<div class="row">
 			<div th:replace="~{bootstrap/components-input :: inputText('id', *{isInsert ? '' : 'readOnly'})}"></div>
 			<div th:replace="~{bootstrap/components-input :: inputText('nameJapanese', '')}"></div>
 			<div th:replace="~{bootstrap/components-input :: inputText('nameJapaneseOld', '')}"></div>

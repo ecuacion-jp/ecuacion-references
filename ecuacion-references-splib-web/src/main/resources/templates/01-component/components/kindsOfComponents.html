@@ -26,7 +26,6 @@
 
 	<div layout:fragment="base-content" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: paragraph('component.kindsOfComponents.paragraph-1', '')}"></div>
-		<br>
 		<table class="table table-striped text-nowrap table-bordered">
 			<tr th:replace="~{bootstrap/components :: staticTableHeaderWithLine(${ {'component.kindsOfComponents.availablePattern', 'component.kindsOfComponents.kind', 'component.kindsOfComponents.examples', 'component.kindsOfComponents.description'} }, '')}"></tr>
 			<tr th:replace="~{bootstrap/components :: staticTableBodyWithLines(
