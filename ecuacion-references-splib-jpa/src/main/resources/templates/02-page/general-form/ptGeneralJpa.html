@@ -25,7 +25,7 @@
 				, formMethod='post'
 		">
 <body>
-	<div layout:fragment="form-content">
+	<div layout:fragment="form-content" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: box(~{::box-1}, #{PT_GENERAL_JPA_YOUR_NAME_SUBTITLE}, #{PT_GENERAL_JPA_YOUR_NAME_MSG_SUBTITLE_DESC}, '')}"></div>
 	</div>
 

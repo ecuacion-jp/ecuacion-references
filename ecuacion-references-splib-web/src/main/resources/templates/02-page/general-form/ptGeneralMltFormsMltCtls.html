@@ -34,7 +34,7 @@
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle(#{PT_GENERAL_MLT_FORMS_MLT_CTLS_FORWARD_BEHAVIOR_SUBTITLE}, 'PT_GENERAL_MLT_FORMS_MLT_CTLS_FORWARD_BEHAVIOR_SUBTITLE_DESC', '')}"></div>
 	</div>
 
-	<div layout:fragment="form-content-1">
+	<div layout:fragment="form-content-1" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: box(~{::box-1}, #{PT_COMMON_GREETING_TITLE}, #{PT_COMMON_GREETING_TITLE_DESC}, '')}"></div>
  	</div>
 
@@ -43,7 +43,7 @@
 		<div th:replace="~{bootstrap/components-input :: submitButton('greetingBtn', #{PT_COMMON_GREETING_BUTTON}, '')}"></div>
 	</div>
 
-	<div layout:fragment="form-content-2">
+	<div layout:fragment="form-content-2" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: box(~{::box-2}, 'ご挨拶', 'ご挨拶します。', '')}"></div>
 	</div>
 

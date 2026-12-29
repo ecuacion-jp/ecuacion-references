@@ -38,7 +38,7 @@ Without `logback-spring-audit-log.xml`, records go wherever the root logger goes
 
 ### Behind a reverse proxy
 
-The client IP address is recorded from `HttpServletRequest#getRemoteAddr()`. For an application behind a reverse proxy, the proxy's address is recorded unless `server.forward-headers-strategy` is set. The library does not parse the `X-Forwarded-For` header itself, since it can be forged.
+The client IP address is recorded from `HttpServletRequest#getRemoteAddr()`. For an application behind a reverse proxy, the proxy's address is recorded unless `server.request.header.forwarded.strategy` is set. The library does not parse the `X-Forwarded-For` header itself, since it can be forged.
 
 ## What is recorded
 

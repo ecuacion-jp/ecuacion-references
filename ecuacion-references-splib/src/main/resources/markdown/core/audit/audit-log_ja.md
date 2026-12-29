@@ -35,7 +35,7 @@ jp.ecuacion.splib.core.audit-log.enabled=true
 
 ### リバースプロキシの背後で動かす場合
 
-接続元の IP アドレスには `HttpServletRequest#getRemoteAddr()` を記録します。リバースプロキシの背後で動かすアプリで `server.forward-headers-strategy` を設定していないと、プロキシの IP アドレスが記録されます。`X-Forwarded-For` ヘッダーは偽装できるため、ライブラリ側では解析しません。
+接続元の IP アドレスには `HttpServletRequest#getRemoteAddr()` を記録します。リバースプロキシの背後で動かすアプリで `server.request.header.forwarded.strategy` を設定していないと、プロキシの IP アドレスが記録されます。`X-Forwarded-For` ヘッダーは偽装できるため、ライブラリ側では解析しません。
 
 ## 記録されるもの
 

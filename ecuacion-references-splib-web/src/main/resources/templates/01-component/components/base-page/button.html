@@ -27,7 +27,7 @@
 	<div layout:fragment="base-content" th:remove="tag" th:with="htmlFileName='basePageButton.html'">
 		<div th:replace="~{bootstrap/components :: paragraph('component.base-page.button.paragraph', '')}"></div>
 		<div th:replace="~{bootstrap/components :: box(~{::box-button}, 'scriptButton', 'component.base-page.button.scriptButton.paragraph', '')}"></div>
-		<div th:replace="~{bootstrap/components :: box(~{::box-interButtonSpace}, 'interButtonSpace', 'component.base-page.button.interButtonSpace.paragraph', '')}"></div>
+		<div th:replace="~{bootstrap/components :: box(~{::box-layoutCluster}, 'layoutCluster', 'component.base-page.button.layoutCluster.paragraph', '')}"></div>
 	</div>
 
 	<div th:fragment="box-button" th:remove="tag">
@@ -60,15 +60,15 @@
 		</script>
 	</div>
 	
-	<div th:fragment="box-interButtonSpace" th:remove="tag">
-		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.button.interButtonSpace.code', '')}"></div>
-		<!--/* ボタンを横に並べて見せるので、1 つの div にまとめて stack の 1 つの項目にする */-->
-		<div>
-			<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace1', 'interButtonSpace 1', '')}"></div>
-			<div th:replace="~{bootstrap/components :: interButtonSpace('')}"></div>
-			<div th:replace="~{bootstrap/components :: scriptButton('interButtonSpace2', 'interButtonSpace 2', '')}"></div>
-		</div>
+	<div th:fragment="box-layoutCluster" th:remove="tag">
+		<div th:replace="~{bootstrap/components :: referenceBox('', 'component.base-page.button.layoutCluster.code', '')}"></div>
+		<div th:replace="~{bootstrap/components :: layoutCluster(~{ :: sampleButtons}, '')}"></div>
 	</div>
+
+	<th:block th:if="false"><div th:fragment="sampleButtons" th:remove="tag">
+		<div th:replace="~{bootstrap/components :: scriptButton('button1', 'button 1', '')}"></div>
+		<div th:replace="~{bootstrap/components :: scriptButton('button2', 'button 2', '')}"></div>
+	</div></th:block>
 	
 </body>
 </html>

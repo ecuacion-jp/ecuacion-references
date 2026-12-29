@@ -63,7 +63,7 @@ doesn't clear the count.
 | `jp.ecuacion.splib.web.builtin-admin-login.failure.window-minutes` | The window in minutes in which the wrong passwords are counted. Default: `15`. |
 
 The IP is `HttpServletRequest.getRemoteAddr()`. Behind a reverse proxy, set
-`server.forward-headers-strategy=native` (see
+`server.request.header.forwarded.strategy=web-server` (see
 [Form Login & Access Control](page?id=web/security/form-login&lang=en)). The counts are kept in
 memory, up to 10,000 IPs. When it's full (many IPs failing in a short time), the IPs not counted
 yet are also rejected until the window passes.

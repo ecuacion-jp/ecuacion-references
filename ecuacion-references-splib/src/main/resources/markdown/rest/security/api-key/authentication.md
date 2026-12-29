@@ -93,7 +93,7 @@ address this by trusting `X-Forwarded-For` here — it's a header any direct cal
 trusting it blindly would let an attacker spoof a fresh IP on every request and bypass the lockout
 entirely. Instead, if the proxy is trusted to set (and overwrite any client-supplied)
 `X-Forwarded-For` correctly, enable Spring Boot's own
-[`server.forward-headers-strategy=native`](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.customizing.programmatic)
+[`server.request.header.forwarded.strategy=web-server`](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.customizing.programmatic)
 — `getRemoteAddr()` then already reflects the real client IP by the time it
 reaches this filter, and this filter itself stays unaware the proxy exists. Don't use `framework`
 (`ForwardedHeaderFilter`): it takes the left-most address of `X-Forwarded-For` from any caller,

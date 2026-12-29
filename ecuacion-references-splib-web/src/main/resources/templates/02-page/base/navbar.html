@@ -23,7 +23,7 @@
 		th:with="title='page.base.navbar.title', titleDesc='page.base.navbar.titleDesc'
 		">
 <body>
-	<div layout:fragment="base-content">
+	<div layout:fragment="base-content" th:remove="tag">
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle('page.base.navbar.loginState.title', 'page.base.navbar.loginState.paragraph', '')}"></div>
 		
 		<div th:replace="~{bootstrap/components :: paragraphWithSubtitle('page.base.navbar.appProperties.title', 'page.base.navbar.appProperties.paragraph', '')}"></div>

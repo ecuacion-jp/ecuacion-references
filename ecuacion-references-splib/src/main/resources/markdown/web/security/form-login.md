@@ -432,7 +432,7 @@ looks at the `Authentication`, so it answers correctly.
 ## Secure cookie attribute and TLS-terminating reverse proxies
 
 `ecuacion-splib-web` does not set `server.servlet.session.cookie.secure=true`, nor register a
-`ForwardedHeaderFilter` (or enable `server.forward-headers-strategy`), on its own.
+`ForwardedHeaderFilter` (or enable `server.request.header.forwarded.strategy`), on its own.
 
 In the common deployment where TLS is terminated at a reverse proxy (nginx, an ALB, ...) and the
 application itself only ever receives plain HTTP from that proxy, leaving both unset has two
@@ -449,11 +449,11 @@ If your application is deployed behind such a proxy, set both of the following y
 
 ```properties
 server.servlet.session.cookie.secure=true
-server.forward-headers-strategy=native
+server.request.header.forwarded.strategy=web-server
 ```
 
 The reverse proxy must also be configured to set the `X-Forwarded-Proto` header (or equivalent) —
-`server.forward-headers-strategy` only has an effect once that header is actually present and
+`server.request.header.forwarded.strategy` only has an effect once that header is actually present and
 trusted.
 
-Use `native`, not `framework`. `native` (Tomcat's `RemoteIpValve`) trusts the `X-Forwarded-*` headers only from the internal proxies, and takes the client address from the right of `X-Forwarded-For`. `framework` (`ForwardedHeaderFilter`) takes the left-most address from any caller, which the client can choose when the proxy appends to the header (like nginx's `$proxy_add_x_forwarded_for`). The client address is used by the audit log and by the rate limit of API keys of `ecuacion-splib-rest`, so with `framework` they can be forged. If the proxy's address is not a private one (Tomcat trusts private addresses such as `10.0.0.0/8` and `192.168.0.0/16` by default), set `server.tomcat.remoteip.internal-proxies` too.
+Use `web-server`, not `framework`. `web-server` (Tomcat's `RemoteIpValve`) trusts the `X-Forwarded-*` headers only from the internal proxies, and takes the client address from the right of `X-Forwarded-For`. `framework` (`ForwardedHeaderFilter`) takes the left-most address from any caller, which the client can choose when the proxy appends to the header (like nginx's `$proxy_add_x_forwarded_for`). The client address is used by the audit log and by the rate limit of API keys of `ecuacion-splib-rest`, so with `framework` they can be forged. If the proxy's address is not a private one (Tomcat trusts private addresses such as `10.0.0.0/8` and `192.168.0.0/16` by default), set `server.tomcat.remoteip.internal-proxies` too.

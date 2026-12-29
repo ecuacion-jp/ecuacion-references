@@ -329,7 +329,7 @@ Authentication admin = SwitchUserUtil.getSwitchUserSource();
 ## Secure Cookie属性とTLS終端リバースプロキシ
 
 `ecuacion-splib-web` は `server.servlet.session.cookie.secure=true` の設定も、`ForwardedHeaderFilter`
-の登録（あるいは `server.forward-headers-strategy` の有効化）も、自身では一切行いません。
+の登録（あるいは `server.request.header.forwarded.strategy` の有効化）も、自身では一切行いません。
 
 TLS終端をリバースプロキシ（nginx、ALBなど）側で行い、アプリケーション自体はそのプロキシからの
 平文HTTPしか受け取らない、という一般的な構成では、両方とも未設定のままだと次の2点が起きます。
@@ -343,11 +343,11 @@ TLS終端をリバースプロキシ（nginx、ALBなど）側で行い、アプ
 
 ```properties
 server.servlet.session.cookie.secure=true
-server.forward-headers-strategy=native
+server.request.header.forwarded.strategy=web-server
 ```
 
 リバースプロキシ側でも `X-Forwarded-Proto` ヘッダー（またはそれに相当するもの）を設定するよう
-構成する必要があります。`server.forward-headers-strategy` は、このヘッダーが実際に存在し
+構成する必要があります。`server.request.header.forwarded.strategy` は、このヘッダーが実際に存在し
 信頼される場合にのみ効果を持ちます。
 
-`framework` ではなく `native` を使ってください。`native`（Tomcat の `RemoteIpValve`）は、内部のプロキシから来た `X-Forwarded-*` ヘッダーだけを信頼し、`X-Forwarded-For` の右側から接続元のアドレスを取ります。`framework`（`ForwardedHeaderFilter`）は、誰から来たヘッダーでも最も左のアドレスを採用します。プロキシがヘッダーに追記する構成（nginx の `$proxy_add_x_forwarded_for` など）では、最も左のアドレスはクライアントが自由に決められます。接続元のアドレスは監査ログと `ecuacion-splib-rest` の API キーの回数制限で使うので、`framework` ではこれらを偽装されます。プロキシのアドレスがプライベートアドレスでない場合は（Tomcat は既定で `10.0.0.0/8` や `192.168.0.0/16` などのプライベートアドレスを信頼します）、`server.tomcat.remoteip.internal-proxies` も設定してください。
+`framework` ではなく `web-server` を使ってください。`web-server`（Tomcat の `RemoteIpValve`）は、内部のプロキシから来た `X-Forwarded-*` ヘッダーだけを信頼し、`X-Forwarded-For` の右側から接続元のアドレスを取ります。`framework`（`ForwardedHeaderFilter`）は、誰から来たヘッダーでも最も左のアドレスを採用します。プロキシがヘッダーに追記する構成（nginx の `$proxy_add_x_forwarded_for` など）では、最も左のアドレスはクライアントが自由に決められます。接続元のアドレスは監査ログと `ecuacion-splib-rest` の API キーの回数制限で使うので、`framework` ではこれらを偽装されます。プロキシのアドレスがプライベートアドレスでない場合は（Tomcat は既定で `10.0.0.0/8` や `192.168.0.0/16` などのプライベートアドレスを信頼します）、`server.tomcat.remoteip.internal-proxies` も設定してください。

@@ -41,7 +41,7 @@
 | `jp.ecuacion.splib.web.builtin-admin-login.failure.max-attempts` | 時間窓の中で、IPごとに許すパスワード誤りの回数。<br>デフォルト: `10`。 |
 | `jp.ecuacion.splib.web.builtin-admin-login.failure.window-minutes` | パスワード誤りを数える時間窓（分）。<br>デフォルト: `15`。 |
 
-IPは `HttpServletRequest.getRemoteAddr()` です。リバースプロキシ配下では、`server.forward-headers-strategy=native` を設定してください（[フォームログインとアクセス制御](page?id=web/security/form-login&lang=ja)を参照）。カウントはメモリ上に最大 10,000 IP 分を保持します。満杯のとき（短時間に多数のIPが失敗しているとき）は、まだ数えていないIPも、時間窓が過ぎるまで拒否します。
+IPは `HttpServletRequest.getRemoteAddr()` です。リバースプロキシ配下では、`server.request.header.forwarded.strategy=web-server` を設定してください（[フォームログインとアクセス制御](page?id=web/security/form-login&lang=ja)を参照）。カウントはメモリ上に最大 10,000 IP 分を保持します。満杯のとき（短時間に多数のIPが失敗しているとき）は、まだ数えていないIPも、時間窓が過ぎるまで拒否します。
 
 ## フェイルクローズ（安全側に倒す）設計
 
