@@ -111,6 +111,49 @@ jp.ecuacion.splib.web.login.password-failure.window-minutes=15
   every account out.
 - The admin login of `SplibWebSecurityConfigForAdmin` has its own limit, counted separately.
 
+### Checking the sessions already logged in
+
+Roles are kept in the session from the login, so invalidating an account or changing its role
+doesn't affect the sessions already logged in by itself. The following property logs out, on the
+next request, the sessions whose account has changed since the login.
+
+```properties
+jp.ecuacion.splib.web.login.session-check.enabled=true
+```
+
+The application implements `SplibLoginAccountProvider` and registers it as a bean. For an account
+which can log in, return the values which log out the sessions when changed, joined into a string.
+Return `null` when the account cannot log in. Always include the role.
+
+```java
+@Component
+public class LoginAccountProviderImpl implements SplibLoginAccountProvider {
+
+  private final AccRepository accRepo;
+
+  public LoginAccountProviderImpl(AccRepository accRepo) {
+    this.accRepo = accRepo;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public @Nullable String findStampSource(String loginId) {
+    return accRepo.findByMailAddressAndIsValidTrue(loginId)
+        .map(acc -> acc.getRole() + "\n" + acc.getHashedPassword()).orElse(null);
+  }
+}
+```
+
+- The requests to `/account/**` and `/public/**` are checked. After the logout, the user is
+  redirected to the login page with a message. Override `getSessionInvalidatedPage()` to change
+  the page.
+- Call `SplibLoginSessionCheck#recordSessionStamp(request)` after a user changes the own password.
+  The session goes on, and the other sessions of the user are logged out.
+- It works with the social login too.
+- The user switched to is not checked while switched to another user.
+- The admin login of `SplibWebSecurityConfigForAdmin` has its own check
+  (`jp.ecuacion.splib.web.admin-login.session-check.enabled`).
+
 ### Social login (Google / Apple)
 
 To enable OAuth2 social login, extend `SplibOauth2WebSecurityConfig` instead of

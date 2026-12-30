@@ -83,6 +83,41 @@ jp.ecuacion.splib.web.login.password-failure.window-minutes=15
 - 数えるのは実在するアカウントのパスワード誤りだけです（アプリの `UserDetailsService` に問い合わせます）。そのため、ランダムなログイン ID で大量に失敗させても、記録が埋まって全アカウントが締め出されることはありません。
 - `SplibWebSecurityConfigForAdmin` の管理者ログインには別の回数制限があり、別々に数えます。
 
+### ログイン中のセッションの確認
+
+ロールはログインしたときのものがセッションに残るので、アカウントを無効にしたりロールを変えたりしても、そのままではログイン中のセッションに効きません。次のプロパティで、ログインした後に変わったアカウントのセッションを、次のリクエストでログアウトさせられます。
+
+```properties
+jp.ecuacion.splib.web.login.session-check.enabled=true
+```
+
+アプリは `SplibLoginAccountProvider` を実装して bean にします。ログインできるアカウントについて、変わったらログアウトさせたい値をつないだ文字列を返し、ログインできなければ `null` を返します。ロールは必ず含めてください。
+
+```java
+@Component
+public class LoginAccountProviderImpl implements SplibLoginAccountProvider {
+
+  private final AccRepository accRepo;
+
+  public LoginAccountProviderImpl(AccRepository accRepo) {
+    this.accRepo = accRepo;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public @Nullable String findStampSource(String loginId) {
+    return accRepo.findByMailAddressAndIsValidTrue(loginId)
+        .map(acc -> acc.getRole() + "\n" + acc.getHashedPassword()).orElse(null);
+  }
+}
+```
+
+- 確認するのは `/account/**` と `/public/**` へのリクエストです。ログアウトした後は、ログイン画面に移ってメッセージを出します。移動先は `getSessionInvalidatedPage()` をオーバーライドして変えられます。
+- ユーザーが自分のパスワードを変えた後は、`SplibLoginSessionCheck#recordSessionStamp(request)` を呼んでください。そのセッションは続き、同じユーザーのほかのセッションはログアウトします。
+- ソーシャルログインでも使えます。
+- なりすまし中は、なりすまし先のユーザーを確認しません。
+- `SplibWebSecurityConfigForAdmin` の管理者ログインには、別の確認（`jp.ecuacion.splib.web.admin-login.session-check.enabled`）があります。
+
 ### ソーシャルログイン（Google / Apple）
 
 OAuth2ソーシャルログインを有効にするには、`SplibWebSecurityConfig` の代わりに `SplibOauth2WebSecurityConfig` を継承し、そのコンストラクタに `SplibOauth2AuthSuccessHandler`・`SplibAppleClientSecretService`（Appleを使わない場合は `null`）・`ClientRegistrationRepository` を渡します。あわせて `SplibOauth2UserHandler` のBeanを登録します。コンストラクタに渡すsplibのBean（`SplibOauth2AuthSuccessHandler`・`SplibAppleClientSecretService`）と `SplibOauth2RegistrationConfirmService` は `SplibOauth2WebSecurityConfig` が登録するため、`jp.ecuacion.splib.web.oauth2` パッケージをコンポーネントスキャンする必要はありません。`SplibAppleClientSecretService` は `ecuacion.oauth2.apple.team-id` を設定したときだけ登録されます。クライアント登録自体はSpring Security標準の `spring.security.oauth2.client.*` プロパティで設定します。`ecuacion-splib-web` はこの用途に独自のプロパティを追加していません。AppleのAuthorizationコールバックは `POST`（`response_mode=form_post`）であるため、`SplibOauth2WebSecurityConfig` はこのコールバックのためだけに `/login/oauth2/code/*` をCSRF対象から除外しています。それ以外のパスはCSRF保護がかかったままです（[CSRF・トランザクショントークン](page?id=web/security/csrf-and-transaction-token&lang=ja)を参照）。
