@@ -14,7 +14,7 @@ Add the following to `pom.xml`:
 
 | ecuacion-utils | ecuacion-lib |
 | --- | --- |
-| 5.x | 16.x |
+| 5.x | 17.x |
 
 ## Font Configuration
 
