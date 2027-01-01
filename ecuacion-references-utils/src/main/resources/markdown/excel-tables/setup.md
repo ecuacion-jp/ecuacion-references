@@ -16,4 +16,4 @@ Apache POI (`poi` and `poi-ooxml`) is included transitively.
 
 | ecuacion-utils | ecuacion-lib |
 | --- | --- |
-| 5.x | 16.x |
+| 5.x | 17.x |

@@ -16,4 +16,4 @@ Apache POI（`poi` および `poi-ooxml`）は推移的依存として自動的�
 
 | ecuacion-utils | ecuacion-lib |
 | --- | --- |
-| 5.x | 16.x |
+| 5.x | 17.x |
